@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ล็อกอิน — Soulgate</title>
+<style>
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#1b2d63;color:#3a2e1c;font:17px/1.6 "Noto Sans Thai",system-ui,sans-serif}
+main{box-sizing:border-box;width:min(30rem,calc(100% - 32px));margin:16px;padding:24px;background:#f1e8cf;border:3px solid #f4d77a;border-radius:14px}
+h1{margin:0 0 4px;font-size:26px;line-height:1.3;color:#1b2d63}p{margin:8px 0}
+button,.back{box-sizing:border-box;display:block;width:100%;min-height:50px;margin-top:14px;padding:11px;border-radius:10px;font-family:inherit;font-weight:700;font-size:17px;line-height:1.5;text-align:center;cursor:pointer}
+button{border:0;background:#2a4aa4;color:#fff}button:disabled{background:#8d95ac;cursor:default}button:focus-visible,.back:focus-visible{outline:3px solid #d85a10;outline-offset:2px}
+.back{border:2px solid #b9a878;color:#3a2e1c;text-decoration:none}
+#msg:empty{display:none}#msg{padding:12px 14px;border-radius:10px;background:#fff;border:2px solid #d3c498;overflow-wrap:anywhere}#msg.bad{border-color:#c0431a}#msg.ok{border-color:#2f8a4a}
+small{display:block;color:#6a5a3c;font-size:14px}
+</style>
+</head>
+<body><main>
+<h1>ล็อกอิน Soulgate</h1>
+<p>เก็บเซฟไว้กับบัญชี Google แล้วเล่นต่อบนเครื่องอื่นได้</p>
+<div id="msg" role="status"></div>
+<button id="go" disabled>กำลังเตรียม…</button>
+<a class="back" href="./">กลับไปเล่นเกม</a>
+</main>
+<script type="module" src="fb.js?v=@FBV@"></script>
+<script type="module">
+const go = document.getElementById('go'), msg = document.getElementById('msg'); let busy = false, done = false, tm = 0;
+const show = (k, t, d) => { msg.className = k; msg.textContent = t; if (d) { const s = document.createElement('small'); s.textContent = 'รหัส: ' + d; msg.append(s); } };
+const WHY = {
+  'auth/unauthorized-domain': 'เว็บนี้ยังไม่ได้รับอนุญาต ให้เพิ่ม ' + location.hostname + ' ใน Firebase → Authentication → Settings → Authorized domains ถ้าเพิ่งเพิ่ม รอ 2–3 นาทีแล้วลองใหม่',
+  'auth/operation-not-allowed': 'ยังไม่ได้เปิดล็อกอินด้วย Google ให้เปิดที่ Firebase → Authentication → Sign-in method → Google',
+  'auth/configuration-not-found': 'ยังไม่ได้เริ่มใช้ Authentication ใน Firebase ให้กด Get started ในหน้า Authentication',
+  'auth/popup-blocked': 'เบราว์เซอร์บล็อกหน้าต่างของ Google ให้อนุญาตป๊อปอัปแล้วกดล็อกอินอีกครั้ง',
+  'auth/popup-closed-by-user': 'หน้าต่าง Google ปิดก่อนล็อกอินเสร็จ ถ้าไม่ได้ปิดเอง ให้ดูว่าหน้าต่างนั้นขึ้นข้อความอะไรก่อนปิด แล้วลองใหม่',
+  'auth/cancelled-popup-request': 'มีหน้าต่างล็อกอินเปิดซ้อนกัน ลองกดใหม่อีกครั้ง',
+  'auth/network-request-failed': 'ต่อระบบล็อกอินไม่ได้ ตรวจอินเทอร์เน็ต ปิดตัวบล็อกโฆษณาหรือ VPN แล้วลองใหม่',
+  'auth/web-storage-unsupported': 'เบราว์เซอร์ไม่ให้เก็บข้อมูล ถ้าเปิดแบบส่วนตัวอยู่ ให้เปิดในแท็บปกติ',
+};
+const ready = () => { busy = false; clearTimeout(tm); go.disabled = false; go.textContent = 'ล็อกอินด้วย Google'; };
+const ok = u => { if (done || !u) return; done = true; clearTimeout(tm); show('ok', 'ล็อกอินแล้วเป็น ' + u.name + ' กำลังกลับเข้าเกม…'); go.hidden = true; setTimeout(() => location.replace('./'), 1200); };
+if (!window.SGFB) { show('bad', 'โหลดระบบล็อกอินไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'); go.textContent = 'โหลดไม่ได้'; }
+else {
+  if (/\bLine\/|FBAN|FBAV|Instagram|Messenger|TikTok|musical_ly/i.test(navigator.userAgent)) show('bad', 'Google ไม่ให้ล็อกอินในแอปนี้ ให้เปิดลิงก์เกมใน Safari หรือ Chrome');
+  else if (navigator.standalone) show('', 'ถ้าล็อกอินจากไอคอนหน้าจอโฮมไม่ได้ ให้เปิดเกมใน Safari แล้วล็อกอินที่นั่น');
+  SGFB.onUser(u => { if (u) ok(u); else if (!busy) ready(); });
+  go.addEventListener('click', () => {
+    if (busy) return; busy = true; go.disabled = true; go.textContent = 'รอ Google…'; show('', 'เลือกบัญชีในหน้าต่างของ Google ที่เปิดขึ้นมา'); tm = setTimeout(() => { if (busy) { show('', 'ยังรอผลจาก Google อยู่ ถ้าไม่มีหน้าต่างเปิดขึ้น กดล็อกอินอีกครั้ง'); ready(); } }, 45000);
+    SGFB.login().catch(e => { if (done) return; const c = String((e && e.code) || e); show('bad', WHY[c] || 'ล็อกอินไม่สำเร็จ ถ่ายหน้าจอนี้ส่งให้ผู้ทำเกม', c); ready(); });
+  });
+}
+</script>
+</body></html>

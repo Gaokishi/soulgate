@@ -17,7 +17,6 @@ function clErr(e) {
   const c = String((e && e.code) || e), T = { 'auth/unauthorized-domain': 'ยังไม่ได้เพิ่มชื่อเว็บนี้ใน Authorized domains ของ Firebase', 'auth/operation-not-allowed': 'ยังไม่ได้เปิดล็อกอินด้วย Google ใน Firebase', 'auth/configuration-not-found': 'ยังไม่ได้เปิดระบบ Authentication ใน Firebase', 'auth/popup-blocked': 'เบราว์เซอร์บล็อกหน้าต่างล็อกอิน อนุญาตป๊อปอัปแล้วลองใหม่', 'auth/network-request-failed': 'ต่ออินเทอร์เน็ตไม่ได้', 'permission-denied': 'Firestore ไม่อนุญาต ตรวจกฎ (Rules) ใน Firebase', 'not-found': 'ยังไม่ได้สร้างฐานข้อมูล Firestore', unavailable: 'ต่อเซิร์ฟเวอร์ไม่ได้ จะลองใหม่เอง' };
   return T[c] || T[c.replace('firestore/', '')] || 'เชื่อมต่อไม่สำเร็จ จะลองใหม่เอง (' + c.slice(0, 60) + ')';
 }
-const clInApp = () => /\bLine\/|FBAN|FBAV|Instagram|Messenger|TikTok|musical_ly/i.test(navigator.userAgent);
 // ---------- ส่งขึ้น ----------
 async function clPush(force) {
   const u = CL.user; if (!u || CL.busy || CL.conf || !save.cls || (CL.meta.uid && CL.meta.uid !== u.uid)) return false; const h = clHash(save); if (!force && h === CL.meta.h) return true;
@@ -53,7 +52,7 @@ function clTick() {
   if (!CL_WEB || !booted) return;
   if (!CL.init) {
     if (!window.SGFB) { if (CL.st === 'load' && Date.now() - CL.t0 > 12000) clSet('dead', 'โหลดระบบล็อกอินไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดเกมใหม่'); return; } CL.init = true;
-    SGFB.onUser(u => { if (u && CL.user && u.uid === CL.user.uid) return; CL.user = u; CL.conf = null; CL.busy = false; CL.del = false; if (UI.panel === 'cloud') closePanel(); if (u) clSync(); else clSet('out', CL.msg); }); return;
+    SGFB.onUser(u => { if (u && CL.user && u.uid === CL.user.uid) return; CL.user = u; CL.conf = null; CL.busy = false; CL.del = false; if (UI.panel === 'cloud') closePanel(); if (u) { toast('ล็อกอินแล้ว: ' + u.name, '#a0ffd0'); clSync(); } else clSet('out', CL.msg); }); return;
   }
   if (!CL.user || document.hidden) return; const town = save.cls && inTown(), back = town && CL.scene === 'x'; CL.scene = town ? 't' : 'x';
   if (CL.conf) { if (back || (town && CL.st !== 'conf')) clAsk(); return; } if (CL.busy) return;
@@ -68,7 +67,7 @@ if (CL_WEB) {
 // ---------- หน้าจอ ----------
 const clWhen = t => { if (!t) return 'ไม่ทราบเวลา'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.floor(m / 60) + ' ชั่วโมงที่แล้ว' : Math.floor(m / 1440) + ' วันที่แล้ว'; };
 const clBtn = () => (CL_WEB && !CL.user ? `<button class="btn" data-act="clLogin" ${CL.st === 'out' ? '' : 'disabled'}>${CL.st === 'load' ? 'กำลังเตรียมล็อกอิน…' : 'ล็อกอินด้วย Google'}</button>` : '');
-const clNote = () => (CL_WEB && CL.msg ? `<p class="note" role="status" style="color:#b03a10">${esc(CL.msg)}</p>` : CL.user && CL.st === 'sync' && !save.cls ? '<p class="note" role="status">กำลังตรวจเซฟออนไลน์…</p>' : '');
+const clNote = () => (CL_WEB && CL.msg ? `<p class="note" role="status" style="color:#b03a10">${esc(CL.msg)}</p>` : CL.user && !save.cls ? `<p class="note" role="status">ล็อกอินแล้วเป็น <b>${esc(CL.user.name)}</b> ${CL.st === 'sync' ? 'กำลังตรวจเซฟออนไลน์…' : 'ยังไม่มีเซฟออนไลน์ สร้างตัวละครได้เลย'}</p>` : '');
 function clBox() {
   if (!CL_WEB) return ''; const u = CL.user;
   if (!u) return `<div class="sec">บัญชีและเซฟออนไลน์</div><p class="note">ล็อกอินเพื่อเก็บเซฟออนไลน์ แล้วเล่นต่อบนเครื่องอื่นได้ ไม่ล็อกอินก็เล่นได้ตามปกติ</p>${clNote()}<div class="acts" style="margin:0 0 12px">${clBtn()}<a class="btn grey" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none">ความเป็นส่วนตัว</a></div>`;
@@ -82,8 +81,7 @@ RENDER.cloud = () => {
 };
 Object.assign(ACT, {
   clLogin() {
-    if (!window.SGFB || CL.user) return; if (clInApp()) { clSet('out', 'Google ไม่ให้ล็อกอินในแอปนี้ เปิดลิงก์เกมใน Safari หรือ Chrome แล้วลองใหม่'); return; }
-    CL.msg = ''; SGFB.login().catch(e => { if (!/popup-closed|cancelled-popup|user-cancelled/.test(e.code || '')) clSet('out', clErr(e)); });
+    if (CL.user) return; if (save.cls) writeSave(); location.href = 'login.html'; // หน้าแยก: เบา ไม่ถูก iOS ปิดระหว่างสลับไปหน้าต่าง Google
   },
   clNow() { if (!inTown()) { clPush(true); return; } clSync(); }, clAsk() { openPanel('cloud'); },
   async clOut() { if (!CL.conf && clDirty()) await clPush(); CL.msg = ''; await SGFB.logout(); toast('ออกจากระบบแล้ว เซฟยังอยู่ในเครื่องนี้', '#ffe9a0'); },
