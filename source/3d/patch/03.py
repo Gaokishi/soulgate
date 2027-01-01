@@ -1,0 +1,13 @@
+shutil.copy('/home/claude/sg3/action3.js',S+'action3.js')
+def one(f,a,b):
+    s=open(S+f).read(); assert s.count(a)==1,(f,a,s.count(a)); open(S+f,'w').write(s.replace(a,b))
+s=open(S+'game.js').read(); i=s.index("    vfxCone(id, sk, ang);\n"); j=s.index("  } else if (sk.type === 'x') {",i); s=s[:i]+"    swingCone(id, sk, ang);\n"+s[j:]; open(S+'game.js','w').write(s)
+one('game.js',"  P.swing = Math.max(0, P.swing - dt);","  meleeMove(dt); townStep(); P.swing = Math.max(0, P.swing - dt);")
+one('game.js',"} else if (P.moving) { const sp = F.spd *","} else if (P.moving) { const sp = (G.t < (P.slowT || 0) ? 0.4 : 1) * F.spd *")
+one('game.js',"if (!hitsSolid(o.x, ny, r)) o.y = ny;","if (!hitsSolid(o.x, ny, r)) o.y = ny; if (G.scene === 'town') townPush(o);")
+one('game.js',"{ x0: 14, y0: 118, x1: TOWN.w - 14, y1: TOWN.h - 10 }","{ x0: 0, y0: 0, x1: TOWN.w, y1: TOWN.h }")
+one('game.js',"ประตูดันเจียนอยู่ทางเหนือ — เดินขึ้นไปแล้วกด E (มือถือกด USE)","เดินเข้าวงแสงหน้าประตูได้เลย ไม่ต้องกดปุ่ม")
+one('render.js',"let best = null, bd = 34;","let best = null, bd = 46;")
+s=open(S+'iso.js').read(); s=s.replace("town ? 118 : G.maze","town ? 0 : G.maze"); assert '(ww + hh)) * 0.97;' in s; s=s.replace('(ww + hh)) * 0.97;','(ww + hh)) * (town ? 1.36 : 0.97);'); i=s.index("    box('#4a9a38', 0, top, ww, hh);"); j=s.index("  } else if (G.lant) { lcPt",i); s=s[:i]+"    townMini(box, dot);\n"+s[j:]; open(S+'iso.js','w').write(s)
+b=open('/home/claude/isoarpg/build.py').read()
+if 'action3.js' not in b: open('/home/claude/isoarpg/build.py','w').write(b.replace("'lantern.js']","'lantern.js','action3.js']"))
