@@ -13,11 +13,11 @@ def chrome(svg,f,tr=False):
 def puff(x,y,s,c,o=1):
     return f'<g fill="{c}" opacity="{o}">'+''.join(f'<circle cx="{x+dx*s:.0f}" cy="{y+dy*s:.0f}" r="{r*s:.0f}"/>' for dx,dy,r in [(-1.5,.2,.6),(-.8,-.1,.85),(0,-.35,1.05),(.9,-.05,.85),(1.6,.25,.55)])+f'<rect x="{x-2*s:.0f}" y="{y+.1*s:.0f}" width="{4*s:.0f}" height="{.7*s:.0f}" rx="{.35*s:.0f}"/></g>'
 D=max(W,H)*1.3
-rays=''.join(f'<path d="M{cx},{cy} L{cx+D*math.cos(a-q):.0f},{cy+D*math.sin(a-q):.0f} L{cx+D*math.cos(a+q):.0f},{cy+D*math.sin(a+q):.0f}Z"/>' for i in range(22) for a,q in [(i*math.tau/22+.07,.045+.03*(i%3))])
-stars=''.join(f'<path transform="translate({random.random()*W:.0f} {random.random()*hz*.62:.0f}) scale({random.uniform(.5,1.7)*k:.2f})" d="M0,-9 Q1,-1 9,0 Q1,1 0,9 Q-1,1 -9,0 Q-1,-1 0,-9Z" fill="#fff6d8" opacity="{random.uniform(.5,1):.2f}"/>' for _ in range(90))
+rays=''.join(f'<path d="M{cx},{cy} L{cx+D*math.cos(a-q):.0f},{cy+D*math.sin(a-q):.0f} L{cx+D*math.cos(a+q):.0f},{cy+D*math.sin(a+q):.0f}Z"/>' for i in range(14) for a,q in [(i*math.tau/14+.07,.045+.03*(i%3))])
+stars=''.join(f'<path transform="translate({random.random()*W:.0f} {random.random()*hz*.62:.0f}) scale({random.uniform(.5,1.7)*k:.2f})" d="M0,-9 Q1,-1 9,0 Q1,1 0,9 Q-1,1 -9,0 Q-1,-1 0,-9Z" fill="#fff6d8" opacity="{random.uniform(.5,1):.2f}"/>' for _ in range(34))
 sky=f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a6b"/><stop offset=".34" stop-color="#6a3fb5"/><stop offset=".6" stop-color="#e86a9a"/><stop offset=".8" stop-color="#ffb36a"/></linearGradient><radialGradient id="r" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{D*.52}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a8e"/><stop offset="1" stop-color="#2e1a4a"/></linearGradient></defs>
-<rect width="{W}" height="{H}" fill="url(#s)"/>{stars}<g fill="url(#r)" opacity=".3">{rays}</g>
-{puff(W*.1,hz-150*k,150*k,'#c0609e',.75)}{puff(W*.9,hz-190*k,170*k,'#c0609e',.75)}{puff(W*.27,hz-60*k,120*k,'#ffc99a',.9)}{puff(W*.74,hz-50*k,130*k,'#ffc99a',.9)}{puff(W*.02,hz-20*k,130*k,'#ffdcae',.95)}{puff(W*.99,hz-30*k,140*k,'#ffdcae',.95)}
+<rect width="{W}" height="{H}" fill="url(#s)"/>{stars}<g fill="url(#r)" opacity=".13">{rays}</g>
+{puff(W*.06,hz-40*k,190*k,'#ffc99a',.8)}{puff(W*.95,hz-50*k,210*k,'#ffc99a',.8)}{puff(W*.2,hz+10*k,130*k,'#ffdcae',.9)}{puff(W*.82,hz+5*k,130*k,'#ffdcae',.9)}
 <path d="M0,{hz-25*k} Q{W/2},{hz-75*k} {W},{hz-25*k} L{W},{H} L0,{H}Z" fill="url(#g)"/><ellipse cx="{cx}" cy="{hz+40*k}" rx="{620*k}" ry="{85*k}" fill="#b58cff" opacity=".35"/></svg>'''
 im=chrome(sky,'sky.png')
 A=lambda i:np.asarray(i).astype(np.float32)/255
@@ -46,13 +46,13 @@ for i in range(9):
         t=j/39; r=(90+t**1.2*900)*k; a=a0+1.7*t; w_=(4+34*math.sin(t*math.pi)**1.5)*k; x=cx+r*math.cos(a)*1.15; y=cy+r*math.sin(a)*.8
         Lp.append((x-w_*math.sin(a)*.5,y+w_*math.cos(a)*.5)); Rp.append((x+w_*math.sin(a)*.5,y-w_*math.cos(a)*.5))
     rb+='<path d="M'+' '.join(f'{x:.0f},{y:.0f}' for x,y in Lp+Rp[::-1])+f'Z" fill="{["#e9dcff","#b79cff","#ffe2b0"][i%3]}" opacity=".62"/>'
-rl=A(chrome(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">{rb}</svg>','rb.png')); b=glow(b,rl,16*k,(.72,.55,1),.7); b=over(b,rl)
+pass
 b=glow(b,L['mobs'],26*k,(.16,.07,.28),.55); b=over(b,rim(L['mobs'],9*k,(.90,.78,1),.8,.88,(.36,.14,.52),.10))
 # หมอกพื้น
 m=np.exp(-((yy-(hz+10*k))/(75*k))**2)[...,None]*.42; b[...,:3]=b[...,:3]*(1-m)+np.array([.80,.58,.95])*m
 # ละอองวิญญาณ
 sp=''
-for _ in range(95):
+for _ in range(16):
     a=random.random()*math.tau; r=random.uniform(.15,1)*W*.52; x=cx+r*math.cos(a); y=cy+r*.72*math.sin(a)+H*.06; s=random.uniform(3,11)*k; c=random.choice(['#d9c4ff','#fff3c4','#ffd27a','#b79cff'])
     sp+=f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{s*3:.1f}" fill="{c}" opacity=".16"/><circle cx="{x:.0f}" cy="{y:.0f}" r="{s:.1f}" fill="{c}"/>'
 b=over(b,A(chrome(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">{sp}</svg>','sp.png')))
