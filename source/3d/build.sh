@@ -22,8 +22,10 @@ open('/home/claude/sg3/web/index.html','w').write(t); print(len(t))
 P
 python3 - <<'P'
 f='/home/claude/sg3/web/index.html'; t=open(f).read()
-t=t.replace('</head>','<style>#portrait,#panel canvas.cv,#panel img{image-rendering:auto!important}#sgload{position:fixed;inset:0;z-index:99;background:#10183a;color:#ffe9a0;display:grid;place-content:center;text-align:center;font:700 20px/1.5 "Noto Sans Thai",sans-serif}#sgload b{font-size:40px}</style></head>',1)
+D='/home/claude/sg3/'; U='https://gaokishi.github.io/soulgate/'; ds='เกมแอ็กชัน RPG จิบิบนเบราว์เซอร์ ฝ่าเมืองโคม ล่าบอส และเปิดประตูวิญญาณ'
+head='<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="icon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#2b1a6b"><meta name="description" content="'+ds+'"><meta property="og:type" content="website"><meta property="og:title" content="Soulgate"><meta property="og:description" content="'+ds+'"><meta property="og:url" content="'+U+'"><meta property="og:image" content="'+U+'share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
+t=t.replace('</head>',head+'<style>#portrait,#panel canvas.cv,#panel img{image-rendering:auto!important}\n'+open(D+'title.css').read()+'</style></head>',1)
 import re
-m=re.search(r'<body[^>]*>',t); t=t[:m.end()]+'<div id="sgload"><b>SOULGATE</b><span id="sgmsg">กำลังโหลดโลกสามมิติ…</span></div><script>window.addEventListener("error",function(){if(!window.S3ready){var m=document.getElementById("sgmsg");if(m)m.textContent="โหลดไม่สำเร็จ ลองรีเฟรชอีกครั้ง"}},true);</script>'+t[m.end():]
+m=re.search(r'<body[^>]*>',t); t=t[:m.end()]+open(D+'title.html').read()+t[m.end():]
 open(f,'w').write(t)
 P

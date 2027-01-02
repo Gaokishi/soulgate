@@ -1,0 +1,8 @@
+<div id="sgload" role="dialog" aria-label="Soulgate"><picture><source media="(orientation:portrait)" srcset="title-tall.jpg"><img class="bg" src="title.jpg" alt=""></picture><div class="tt"><img class="lg" src="logo.webp" width="1200" height="299" alt="SOULGATE"><span id="sgmsg" role="status"><i></i>กำลังโหลด…</span><button id="sggo" hidden>แตะเพื่อเริ่ม</button></div></div><script>
+(function(){var L=document.getElementById('sgload'),M=document.getElementById('sgmsg'),B=document.getElementById('sggo'),ok=0,gone=0;
+window.addEventListener('error',function(e){var t=e.target&&e.target.tagName;if(!window.S3ready&&t!=='IMG'&&t!=='LINK')M.textContent='โหลดไม่สำเร็จ ลองรีเฟรชอีกครั้ง'},true);
+function go(){if(!ok||gone)return;gone=1;L.classList.add('out');setTimeout(function(){L.remove()},380)}
+window.sgReady=function(){ok=1;M.remove();B.hidden=false};
+L.addEventListener('click',go);['pointerdown','pointerup','mousedown','touchstart','touchend','wheel'].forEach(function(n){L.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+['keydown','keyup'].forEach(function(n){window.addEventListener(n,function(e){if(gone||e.ctrlKey||e.metaKey||e.altKey)return;e.stopImmediatePropagation();if(n==='keydown'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go()}},true)})})();
+</script>

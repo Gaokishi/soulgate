@@ -1,0 +1,9 @@
+#sgload{position:fixed;inset:0;z-index:99;background:#2b1a6b;color:#fffaf0;overflow:hidden;font:700 16px/1.5 "Noto Sans Thai",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;transition:opacity .35s}
+#sgload.out{opacity:0;pointer-events:none}
+#sgload .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+#sgload .tt{position:absolute;left:0;right:0;bottom:max(3.2vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:min(1.8vh,14px)}
+#sgload .lg{width:min(52vw,94vh,900px);height:auto;display:block}
+#sgmsg,#sggo{min-height:44px;display:flex;align-items:center;gap:10px;padding:4px 26px;border-radius:999px}
+#sgmsg{background:#2a1630}#sgmsg i{width:16px;height:16px;border-radius:50%;border:3px solid #b79cff;border-top-color:transparent;animation:sgsp .8s linear infinite}@keyframes sgsp{to{transform:rotate(1turn)}}
+#sggo{font:800 17px/1.5 "Noto Sans Thai",system-ui,sans-serif;background:#ff9a3a;color:#3a2430;border:3px solid #3a2430;box-shadow:0 4px 0 #3a2430;cursor:pointer}#sggo[hidden]{display:none}#sggo:focus-visible{outline:3px solid #fffaf0;outline-offset:3px}
+@media(orientation:portrait){#sgload .bg{object-position:50% 50%}#sgload .lg{width:min(90vw,620px)}#sgload .tt{bottom:max(7vh,env(safe-area-inset-bottom));gap:18px}}

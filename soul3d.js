@@ -274,4 +274,4 @@ const ICON3 = makeIcons({ T, toon, shoot, snapCam, hx, geom, fxGeo: FX3.geo, wea
 window.warmStep = () => { warmQ.length = 0; }; window.heroWarm = () => { }; window.warmMob = () => { };
 const S3 = window.S3 = { FX3, AQ, autoQ, ICON3, shoot, T, ren, scene, cam, packs, pack, rigs, rig, geom, toon, prop, halo, swirl, ground, maskTex, scatter, putter, blades, wallRun, newWorld, ring3, spark3, beam3, slash3, col3, blob, SH, U, VH, NOBG, RNG, mobH, MAIN, get world() { return world; }, tick: lcTick, top: null, lcBuild };
 document.fonts?.ready.then(() => labelCache.clear?.()); fitScreenLater(); function fitScreenLater() { addEventListener('resize', () => { sizeKey = ''; }); }
-window.S3ready = true; startOnce(); document.getElementById('sgload')?.remove();
+window.S3ready = true; startOnce(); window.sgReady ? window.sgReady() : document.getElementById('sgload')?.remove();
